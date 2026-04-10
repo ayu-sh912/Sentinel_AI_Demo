@@ -1,0 +1,29 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# Backend / ML Service
+.env
+*.pkl
+__pycache__/
+*.pyc
+venv/
+env/
+
+# Frontend
+frontend/build/
+.eslintcache
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# IDE Files
+.vscode/
+.idea/
+
+# Scratch & Logs
+logs/
+*.log

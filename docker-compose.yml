@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6-jammy
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - sentinel_network
+    restart: unless-stopped
+
+  ml-service:
+    build: ./ml-service
+    ports:
+      - "5001:5001"
+    networks:
+      - sentinel_network
+    restart: always
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/sentinelai
+      - ML_SERVICE_URL=http://ml-service:5001/predict
+      - JWT_SECRET=super-secret-key-change-this
+      - NODE_ENV=development
+    depends_on:
+      - mongodb
+      - ml-service
+    networks:
+      - sentinel_network
+    restart: always
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:5000/api
+      - REACT_APP_SOCKET_URL=http://localhost:5000
+    depends_on:
+      - backend
+    networks:
+      - sentinel_network
+    restart: always
+
+volumes:
+  mongodb_data:
+
+networks:
+  sentinel_network:
+    driver: bridge
